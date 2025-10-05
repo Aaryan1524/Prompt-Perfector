@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompt Perfector AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+        /* Design tokens — grey-based aesthetic (ChatGPT-like) */
+        :root {
+            --bg: #1E1E1E;
+            --panel: #2A2A2A;
+            --text: #EAEAEA;
+            --muted: #9A9A9A;
+            --primary-accent: #555555;
+            --secondary-accent: #777777;
+            --highlight: #888888;
+            --border: rgba(234, 234, 234, 0.08);
+            --shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-accent);
+        }
+
+        /* Pulse loader */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .5
+            }
+        }
+
+        .pulsing-loader {
+            animation: pulse 1.5s cubic-bezier(.4, 0, .6, 1) infinite
+        }
+
+        /* Replace all slate classes with grey/neutral look */
+        .bg-slate-900,
+        .bg-slate-800,
+        .bg-slate-700 {
+            background-color: var(--panel) !important;
+        }
+
+        .text-slate-100,
+        .text-slate-200,
+        .text-slate-300,
+        .text-slate-400 {
+            color: var(--text) !important;
+        }
+
+        .border-slate-700,
+        .border-slate-600 {
+            border-color: var(--border) !important;
+        }
+
+        /* Input fields and buttons */
+        input,
+        textarea {
+            background-color: var(--panel) !important;
+            color: var(--text) !important;
+            border-color: var(--border) !important;
+        }
+
+        textarea:focus,
+        input:focus {
+            outline: 2px solid var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(136, 136, 136, 0.2);
+        }
+
+        /* Submit button */
+        #submit-button {
+            color: var(--highlight);
+        }
+
+        #submit-button:hover {
+            color: var(--text);
+        }
+
+        /* Cards and panels */
+        .card {
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .result-box {
+            white-space: pre-wrap;
+            background-color: var(--panel);
+            color: var(--text);
+            padding: 1rem;
+            border-radius: .5rem;
+            margin-top: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        a,
+        a:visited {
+            color: var(--highlight);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        header,
+        footer {
+            background: rgba(42, 42, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-color: var(--border);
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-slate-300">
+    <!-- Main container -->
+    <div class="flex flex-col h-screen">
+
+        <!-- Header -->
+        <header class="bg-slate-800/80 backdrop-blur-lg border-b border-slate-700 p-4 text-center">
+            <h1 class="text-xl font-bold text-slate-200">Prompt Perfector AI</h1>
+        </header>
+
+        <!-- Chat Log -->
+        <main id="chat-log" class="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-slate-800 rounded-xl shadow-lg p-6 text-center">
+                    <h2 class="text-2xl font-semibold text-slate-100">Welcome!</h2>
+                    <p class="text-slate-400 mt-2">Start by filling out the fields below to generate a perfected prompt.
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Form -->
+        <footer class="bg-slate-800/80 backdrop-blur-lg border-t border-slate-700 p-4">
+            <div class="max-w-3xl mx-auto">
+                <form id="prompt-form" class="space-y-4">
+                    <div class="relative">
+                        <textarea id="user_input" name="user_input" rows="1" required
+                            class="w-full p-4 pr-12 bg-slate-700 text-slate-200 border border-slate-600 rounded-lg resize-none focus:ring-2 focus:ring-neutral-500 focus:border-neutral-500 transition"
+                            placeholder="Start with your core idea..."></textarea>
+                        <button id="submit-button" type="submit"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="output_format" class="block text-xs font-medium text-slate-400 mb-1">
+                                Desired Format
+                            </label>
+                            <input type="text" id="output_format" name="output_format" required
+                                class="w-full p-3 text-sm bg-slate-700 text-slate-200 border border-slate-600 rounded-lg focus:ring-2 focus:ring-neutral-500 focus:border-neutral-500 transition"
+                                placeholder="e.g., a simple analogy">
+                        </div>
+                        <div>
+                            <label for="goal_or_audience" class="block text-xs font-medium text-slate-400 mb-1">
+                                Target Audience
+                            </label>
+                            <input type="text" id="goal_or_audience" name="goal_or_audience" required
+                                class="w-full p-3 text-sm bg-slate-700 text-slate-200 border border-slate-600 rounded-lg focus:ring-2 focus:ring-neutral-500 focus:border-neutral-500 transition"
+                                placeholder="e.g., a 5th grader">
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const form = document.getElementById('prompt-form');
+        const chatLog = document.getElementById('chat-log').querySelector('div');
+        const userInput = document.getElementById('user_input');
+        const submitButton = document.getElementById('submit-button');
+
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = (userInput.scrollHeight) + 'px';
+        });
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            const userMessageHtml = `
+        <div class="mb-6">
+          <p class="font-semibold text-slate-200">You</p>
+          <div class="mt-2 bg-slate-700 rounded-xl shadow-sm p-4 text-slate-300">${data.user_input}</div>
+        </div>`;
+            chatLog.innerHTML = userMessageHtml;
+
+            const loadingHtml = `
+        <div id="loading-indicator" class="mb-6">
+          <p class="font-semibold text-slate-200">AI</p>
+          <div class="mt-2 bg-slate-800 rounded-xl shadow-lg p-4 text-slate-300">
+            <div class="flex items-center space-x-2">
+              <div class="w-2 h-2 bg-neutral-500 rounded-full pulsing-loader"></div>
+              <div class="w-2 h-2 bg-neutral-500 rounded-full pulsing-loader" style="animation-delay: 0.2s;"></div>
+              <div class="w-2 h-2 bg-neutral-500 rounded-full pulsing-loader" style="animation-delay: 0.4s;"></div>
+            </div>
+          </div>
+        </div>`;
+            chatLog.insertAdjacentHTML('beforeend', loadingHtml);
+            chatLog.scrollTop = chatLog.scrollHeight;
+
+            form.elements.user_input.disabled = true;
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                const result = await response.json();
+
+                const resultHtml = `
+          <p class="font-semibold text-slate-200">AI</p>
+          <div class="mt-2 bg-slate-800 rounded-xl shadow-lg p-6 space-y-6">
+            <div>
+              <h4 class="font-semibold text-sm text-slate-400 mb-2">✨ Perfected Prompt</h4>
+              <pre class="text-sm p-3 bg-slate-700 text-slate-300 rounded-lg whitespace-pre-wrap font-mono">${result.perfected_prompt}</pre>
+            </div>
+            <div class="border-t border-slate-700"></div>
+            <div>
+              <h4 class="font-semibold text-sm text-slate-400 mb-2">✅ Generated Response</h4>
+              <div class="whitespace-pre-wrap text-slate-300">${result.final_answer || 'No response generated.'}</div>
+            </div>
+          </div>`;
+
+                document.getElementById('loading-indicator').innerHTML = resultHtml;
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading-indicator').innerHTML = `<div class="text-red-600">Sorry, an error occurred.</div>`;
+            } finally {
+                form.reset();
+                userInput.style.height = 'auto';
+                form.elements.user_input.disabled = false;
+                submitButton.disabled = false;
+                chatLog.scrollTop = chatLog.scrollHeight;
+            }
+        });
+
+        userInput.addEventListener('input', () => {
+            if (userInput.value.trim() !== '') {
+                submitButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+            } else {
+                submitButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`;
+            }
+        });
+    </script>
+</body>
+<style>
+    /* === Override blue panels & accents with grey aesthetic === */
+    :root {
+        --accent-dark: #2a2a2a;
+        --accent-medium: #3a3a3a;
+        --accent-light: #4a4a4a;
+        --text-light: #e5e5e5;
+        --text-muted: #b0b0b0;
+    }
+
+    /* Force panels to use grey instead of blue */
+    header,
+    footer,
+    .top-panel,
+    .bottom-panel {
+        background-color: var(--accent-dark) !important;
+        border-color: var(--accent-medium) !important;
+        color: var(--text-light) !important;
+    }
+
+    /* Buttons, inputs, or focus rings that were bluish */
+    button,
+    input,
+    select,
+    textarea {
+        border-color: var(--accent-medium) !important;
+        background-color: var(--accent-dark) !important;
+        color: var(--text-light) !important;
+    }
+
+    button:hover,
+    input:focus,
+    select:focus,
+    textarea:focus {
+        background-color: var(--accent-light) !important;
+        outline: none !important;
+        box-shadow: 0 0 0 2px var(--accent-medium) !important;
+    }
+
+    /* Tailwind override for any leftover 'slate', 'blue', or 'sky' hues */
+    [class*="slate"],
+    [class*="blue"],
+    [class*="sky"] {
+        --tw-bg-opacity: 1 !important;
+        --tw-text-opacity: 1 !important;
+        background-color: var(--accent-dark) !important;
+        border-color: var(--accent-medium) !important;
+        color: var(--text-light) !important;
+    }
+</style>
+
+</html>
